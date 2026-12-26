@@ -5,8 +5,20 @@
     "xsi": "http://www.w3.org/2001/XMLSchema-instance/",
     "xml": "http://www.w3.org/XML/1998/namespace",
     "stmml": "http://www.xml-cml.org/schema/stmml-1.1/",
-    "id": "@id"
+    "id": "@id",
+    "describes": {
+      "@type": "@id"
+    }
   },
   "@type": "EML",
-  "@embed": "@always"
+  "@embed": "@always",
+  "additionalMetadata": {
+    "@omitDefault": true,
+    "@requireAll": false,
+    "metadata": {},
+    "describes": {
+      "@embed": "@never",
+      "@omitDefault": true
+    }
+  }
 }

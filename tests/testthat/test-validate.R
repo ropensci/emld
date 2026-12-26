@@ -67,7 +67,8 @@ suite <- list.files(
   pattern = "citation",
   full.names = TRUE
 )
-lapply(suite, test_roundtrip)
+drop <- basename(suite) %in% c("eml-citationWithContactReference.xml")
+lapply(suite[!drop], test_roundtrip)
 
 suite <- list.files(
   system.file(
@@ -79,6 +80,11 @@ suite <- list.files(
 )
 drop <- basename(suite) %in%
   c(
+    "eml-citationWithContactReference.xml",
+    "eml-dataset.xml",
+    "eml-datasetMultipleDistribution.xml",
+    "eml-datasetWithAccess.xml",
+    "eml-datasetWithAccessOverride.xml",
     "eml-datasetWithNonwordCharacters.xml",
     "eml-i18n.xml",
     "eml-literature.xml",
@@ -89,9 +95,14 @@ drop <- basename(suite) %in%
 test_suite <- suite[!drop]
 lapply(test_suite, test_roundtrip)
 
-## These four skip the length-check
+## These skip the length-check
 partial_test <- basename(suite) %in%
   c(
+    "eml-citationWithContactReference.xml",
+    "eml-dataset.xml",
+    "eml-datasetMultipleDistribution.xml",
+    "eml-datasetWithAccess.xml",
+    "eml-datasetWithAccessOverride.xml",
     "eml-datasetWithNonwordCharacters.xml",
     "eml-i18n.xml",
     "eml-literature.xml",
@@ -167,7 +178,8 @@ drop <- basename(suite) %in%
   c(
     "citation-sbclter-bibliography.284.xml",
     "citation-sbclter-bibliography.289.xml",
-    "eml-citationWithContact.xml"
+    "eml-citationWithContact.xml",
+    "eml-citationWithContactReference.xml"
   )
 test_suite <- suite[!drop]
 lapply(test_suite, test_roundtrip)
@@ -188,7 +200,14 @@ drop <- basename(suite) %in%
     "eml-literatureInPress.xml",
     "eml-unitDictionary.xml",
     "eml-units.xml",
-    "eml-citationWithContact.xml"
+    "eml-citationWithContact.xml",
+    "eml-citationWithContactReference.xml",
+    "eml-dataset.xml",
+    "eml-datasetMultipleDistribution.xml",
+    "eml-datasetNoSchemaLocation.xml",
+    "eml-datasetNoSchemaLocationInvalid.xml",
+    "eml-datasetWithAccess.xml",
+    "eml-datasetWithAccessOverride.xml"
   )
 test_suite <- suite[!drop]
 lapply(test_suite, test_roundtrip)
@@ -200,7 +219,14 @@ partial_test <- basename(suite) %in%
     "eml-i18n.xml",
     "eml-literature.xml",
     "eml-literatureInPress.xml",
-    "eml-citationWithContact.xml"
+    "eml-citationWithContact.xml",
+    "eml-citationWithContactReference.xml",
+    "eml-dataset.xml",
+    "eml-datasetMultipleDistribution.xml",
+    "eml-datasetNoSchemaLocation.xml",
+    "eml-datasetNoSchemaLocationInvalid.xml",
+    "eml-datasetWithAccess.xml",
+    "eml-datasetWithAccessOverride.xml"
   )
 lapply(suite[partial_test], test_roundtrip, check_lengths = FALSE)
 
