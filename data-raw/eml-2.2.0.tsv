@@ -147,10 +147,14 @@ checkConstraint	constraintName	A meaningfull name of the constraint.		FALSE
 checkConstraint	constraintDescription	Descibes the purpose of the constraint.		FALSE
 checkConstraint	checkCondition	An SQL statement or other language implementation of the condition for a check constraint.		FALSE
 checkConstraint	language	The language that the is used to express or implement the check constraint.		TRUE
+foreignKey	constraintName	A meaningfull name of the constraint.		FALSE
+foreignKey	constraintDescription	Descibes the purpose of the constraint.		FALSE
 foreignKey	key	The set of attributes to which this constraint applies.		FALSE
 foreignKey	entityReference	The id of the parent-entity in a foreign key constraint.		FALSE
 foreignKey	relationshipType	Relationship type: Identifying or non-identifying		FALSE
 foreignKey	cardinality	Cardinality of the relationship between a parent entity and a child entity.		FALSE
+joinCondition	constraintName	A meaningfull name of the constraint.		FALSE
+joinCondition	constraintDescription	Descibes the purpose of the constraint.		FALSE
 joinCondition	key	The set of attributes to which this constraint applies.		FALSE
 joinCondition	entityReference	The id of the parent-entity in a foreign key constraint.		FALSE
 joinCondition	relationshipType	Relationship type: Identifying or non-identifying		FALSE
