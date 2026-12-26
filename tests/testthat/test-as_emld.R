@@ -11,7 +11,9 @@ ex <- system.file("extdata/example.xml", package="emld")
 test_that("we can convert example.xml into complete JSON-LD", {
   X <- as_emld(ex)
   expect_true("dataset" %in% names(X))
-  expect_length(unlist(X), 18)
+  expect_length(unlist(X), 19)
+  expect_equal(X$dataset$contact$id, "clarence.lehman")
+  expect_null(X$dataset$contact$references)
 })
 
 test_that("we can round-trip and validate a simple example", {
@@ -135,4 +137,53 @@ test_that("a custom schemaLocation can be given at serialization-time", {
 
   expect_true("xsi:schemaLocation" %in% names(doc_attrs))
   expect_equal(doc_attrs["xsi:schemaLocation"][[1]], "FOO BAR")
+})
+
+test_that("<references> converts to id and roundtrips back to <references>", {
+  emld <- as_emld(ex)
+  expect_equal(emld$dataset$contact, list(id = "clarence.lehman"))
+
+  tmp <- tempfile("refs", fileext = ".xml")
+  as_xml(emld, tmp)
+  doc <- xml2::read_xml(tmp)
+  refs <- xml2::xml_find_all(doc, "//contact/references")
+  expect_length(refs, 1)
+  expect_equal(xml2::xml_text(refs), "clarence.lehman")
+  expect_true(eml_validate(tmp))
+
+  ## id-only element with no other definition in document serializes as <references>
+  id_only <- list(
+    dataset = list(
+      title = "Test",
+      creator = list(individualName = list(surName = "Doe")),
+      contact = list(id = "external.id")
+    )
+  )
+  tmp2 <- tempfile("refs_ext", fileext = ".xml")
+  as_xml(id_only, tmp2)
+  doc2 <- xml2::read_xml(tmp2)
+  refs2 <- xml2::xml_find_all(doc2, "//contact/references")
+  expect_length(refs2, 1)
+  expect_equal(xml2::xml_text(refs2), "external.id")
+  expect_length(xml2::xml_find_all(doc2, "//contact[@id]"), 0)
+
+  ## <references> with attributes preserves attributes and maps value to id
+  xml_sys <- xml2::read_xml(paste0(
+    '<eml:eml packageId="eml.1.1" system="knb" ',
+    'xmlns:eml="https://eml.ecoinformatics.org/eml-2.2.0">',
+    '<dataset><title>T</title>',
+    '<creator id="c1"><individualName><surName>A</surName></individualName></creator>',
+    '<contact><references system="knb">c1</references></contact>',
+    '</dataset></eml:eml>'
+  ))
+  e_sys <- as_emld(xml_sys)
+  expect_equal(e_sys$dataset$contact$id, "c1")
+  expect_equal(e_sys$dataset$contact$system, "knb")
+})
+
+test_that("<annotation references=...> attribute is preserved", {
+  f <- system.file("tests", "eml-2.2.0", "eml-sample.xml", package = "emld")
+  emld <- as_emld(f)
+  expect_equal(emld$annotations$annotation[[4]]$references, "adam.shepherd")
+  expect_null(emld$annotations$annotation[[4]]$id)
 })

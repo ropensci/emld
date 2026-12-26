@@ -50,6 +50,9 @@ as_jsonlist.xml_node <- function(x, ns = character(), ...) {
    } else {
       out <- as_jsonlist(contents, ns)
    }
+  if(key %in% c("references", "describes") && is.character(out)){
+    out <- trimws(out)
+  }
   # Add xml attributes as #attribute keys
   out <- attributes_to_json(x, ns, out = out)
   group_repeated_key(out)
@@ -69,6 +72,18 @@ lapply_nodes <- function(x, f, ns = character(), ...){
   nms <- ifelse(xml2::xml_type(x) == "element", xml2::xml_name(x, ns = ns), "")
   if (any(nms != "")) {
     names(out) <- nms
+  }
+  if ("references" %in% names(out)) {
+    ref_idx <- which(names(out) == "references")
+    for (i in rev(ref_idx)) {
+      val <- out[[i]]
+      if (is.list(val) && "references" %in% names(val)) {
+        names(val)[names(val) == "references"] <- "id"
+        out <- append(out[-i], val, after = i - 1)
+      } else {
+        names(out)[[i]] <- "id"
+      }
+    }
   }
   out
 }

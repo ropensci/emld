@@ -6,6 +6,9 @@
     "xml": "http://www.w3.org/XML/1998/namespace",
     "stmml": "http://www.xml-cml.org/schema/stmml-1.1/",
     "id": "@id",
+    "describes": {
+      "@type": "@id"
+    },
     "@base": "eml://"
   }
 }

@@ -2,14 +2,15 @@
 #' @importFrom xml2 xml_set_namespace xml_root xml_find_first
 as_eml_document <- function(x, root = "eml", ns ="eml") {
   doc <- xml2::xml_new_document()
-  add_node(x, doc, root)
+  seen_ids <- new.env(parent = emptyenv())
+  add_node(x, doc, root, seen_ids = seen_ids)
   xml2::xml_set_namespace(xml2::xml_root(doc), ns)
   doc
 }
 
 
 
-add_node <- function(x, parent, tag) {
+add_node <- function(x, parent, tag, seen_ids = new.env(parent = emptyenv())) {
     if (is.atomic(x)) {
       return() ## bc we call add_node after already eval on is.atomic
     }
@@ -23,6 +24,7 @@ add_node <- function(x, parent, tag) {
     ## unwrap group_by_key sets
     if(!is.null(names(x)) & length(x) > 0){
       parent <- xml2::xml_add_child(parent, tag)
+      x <- resolve_id_references(x, tag, seen_ids)
     }
 
     ## Handle text-type explicitly, parsing back into XML
@@ -55,8 +57,45 @@ add_node <- function(x, parent, tag) {
       if(update_tag){
         next_tag <- names(x)[[i]]
       }
-      add_node(x[[i]], parent, next_tag) # does nothing if x[[i]] is atomic
+      add_node(x[[i]], parent, next_tag, seen_ids = seen_ids) # does nothing if x[[i]] is atomic
     }
+}
+
+can_reference <- function(tag) {
+  "references" %in% eml_db[[eml_version()]][[tag]] ||
+    (eml_version() == "eml-2.1.1" && "references" %in% eml_db[["eml-2.2.0"]][[tag]])
+}
+
+resolve_id_references <- function(x, tag, seen_ids) {
+  id_keys <- intersect(c("id", "@id"), names(x))
+  if (length(id_keys) == 0) {
+    return(x)
+  }
+  id_val <- x[[id_keys[[1]]]]
+  if (!is.atomic(id_val) || length(id_val) != 1 || is.na(id_val) || grepl("^_:", id_val)) {
+    return(x)
+  }
+  order <- eml_db[[eml_version()]][[tag]]
+  if (!any(grepl("^@*id$", order))) {
+    return(x)
+  }
+
+  possible_attrs <- unique(c(
+    gsub("^(#|@)", "", order[grepl("^(#|@)", order)]),
+    "id", "schemaLocation"
+  ))
+  is_attr_key <- names(x) %in% possible_attrs |
+    grepl("^(xmlns:|xml:|xsi:)", names(x)) |
+    names(x) %in% c("lang", "@id", "@type")
+  has_children <- any(!is_attr_key)
+
+  already_seen <- exists(id_val, envir = seen_ids, inherits = FALSE)
+  if (can_reference(tag) && (already_seen || !has_children)) {
+    keep_attrs <- names(x)[is_attr_key & !(names(x) %in% c("id", "@id", "@type"))]
+    return(c(x[keep_attrs], list(references = id_val)))
+  }
+  seen_ids[[id_val]] <- TRUE
+  x
 }
 
 serialize_atomics <- function(x, parent, tag, key){
