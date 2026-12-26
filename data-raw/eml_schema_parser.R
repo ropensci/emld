@@ -66,7 +66,6 @@ xsd_recursion <- function(node, grouplist = NULL, typelist=NULL){
   docs <- xml_select(nodeset, "annotation")
   if(length(docs) > 0){
      tmp <- xml_children(xml_child(nodeset[[docs]]))
-     tmp2 <- tmp[[ xml_select(tmp, "description") ]]
     nodeset <- list_insert(nodeset, tmp, docs)
   }
 
@@ -92,7 +91,11 @@ xsd_recursion <- function(node, grouplist = NULL, typelist=NULL){
   group <- xml_select(nodeset, "group")
   if(length(group) > 0){
     ref <- drop_prefix(xml_attr(nodeset[[group]], "ref"))
-    nodeset <- list_insert(nodeset, grouplist[[ref]], group)
+    definition <- grouplist[[ref]]
+    if(!is.null(definition)){
+      definition <- xsd_recursion(definition, grouplist, typelist)
+    }
+    nodeset <- list_insert(nodeset, definition, group)
   }
 
   ## complexContent extension of a complexType
@@ -125,9 +128,10 @@ get_group_nodes <- function(xsd_files){
   map(xsd_files, function(xsd){
     xml <- read_xml(xsd)
     groups <- xml_find_all(xml, "//xs:group[@name]")
-    def <- map(groups, xsd_recursion)
+    ## Keep the nodes until all groups are known. For example,
+    ## ForeignKeyGroup refers to ConstraintBaseGroup.
     who <- map_chr(groups, xml_attr, "name")
-    setNames(def, who)
+    setNames(as.list(groups), who)
   }) %>% unlist(FALSE)  %>% purrr::compact()
 }
 
